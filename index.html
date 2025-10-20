@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mi Plan de Entrenamiento</title>
+    <!-- Incluye Tailwind CSS CDN --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes de Google Fonts para un look limpio --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;600;700&family=SF+Pro+Text:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Definir fuentes SF Pro si están disponibles, sino usar Inter como fallback */
+        body {
+            font-family: 'SF Pro Text', 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            color: #E0E0E0; /* Texto claro para fondo oscuro */
+            background-color: #000000; /* Fondo negro puro */
+        }
+        h1, h2, h3, .font-semibold, .font-bold {
+            font-family: 'SF Pro Display', 'Inter', sans-serif;
+        }
+
+        /* Estilos generales del contenedor para simular app */
+        .container-app {
+            background-color: #1C1C1E; /* Fondo oscuro similar a apps de Apple */
+            border-radius: 20px; /* Bordes redondeados */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 95%; /* Asegurar que quepa en móviles */
+            margin-top: 20px;
+            margin-bottom: 20px;
+            overflow: hidden; /* Para contener los bordes redondeados */
+        }
+
+        /* Estilo de la cabecera del plan */
+        .header-app {
+            background-color: #2C2C2E; /* Un tono un poco más claro para la cabecera */
+            padding: 20px 16px;
+            border-bottom: 1px solid #3A3A3C;
+        }
+
+        /* Estilo de las secciones */
+        section {
+            padding: 16px;
+        }
+
+        /* Títulos de sección */
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FFFFFF; /* Blanco puro para títulos */
+            margin-bottom: 16px;
+        }
+
+        /* Cards de principios y suplementos */
+        .card-app {
+            background-color: #2C2C2E;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px; /* Espaciado entre tarjetas */
+        }
+        .card-app h3 {
+            color: #0A84FF; /* Azul de Apple para encabezados de tarjeta */
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        .card-app p {
+            color: #BFBFBF; /* Gris claro para el texto del cuerpo */
+            font-size: 15px;
+        }
+
+        /* Tabs de navegación */
+        .tab-buttons-container {
+            background-color: #2C2C2E;
+            border-radius: 12px;
+            display: flex;
+            overflow-x: auto; /* Permite scroll horizontal en botones si hay muchos */
+            -webkit-overflow-scrolling: touch; /* Suaviza el scroll en iOS */
+            padding: 8px;
+            margin-bottom: 16px;
+            gap: 4px; /* Espacio entre botones */
+            justify-content: space-around; /* Distribuye botones uniformemente */
+        }
+        .tab-button {
+            flex-grow: 1; /* Permite que los botones crezcan para llenar el espacio */
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            white-space: nowrap; /* Evita que el texto se rompa */
+            text-align: center;
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+        }
+        .tab-active {
+            background-color: #0A84FF; /* Azul de Apple para el tab activo */
+            color: #FFFFFF;
+        }
+        .tab-inactive {
+            background-color: #48484A; /* Gris oscuro para tabs inactivos */
+            color: #E0E0E0;
+        }
+
+        /* Tablas de ejercicios */
+        .workout-day table {
+            background-color: #2C2C2E;
+            border-radius: 12px;
+            overflow: hidden; /* Para que las esquinas de la tabla se redondeen */
+        }
+        .workout-day th, .workout-day td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #3A3A3C;
+            font-size: 15px;
+        }
+        .workout-day th {
+            color: #A0A0A0; /* Gris más claro para encabezados de tabla */
+            font-weight: 600;
+            background-color: #3A3A3C; /* Fondo ligeramente diferente para encabezados */
+        }
+        .workout-day td {
+            color: #E0E0E0;
+        }
+        .workout-day tr:last-child td {
+            border-bottom: none; /* Eliminar borde inferior de la última fila */
+        }
+        .workout-day .exercise-name {
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 30px;
+            padding: 16px;
+            color: #8E8E93; /* Gris más sutil para texto legal */
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* Ajustes para iPhone "notch" y barras de navegación */
+        @supports (padding-top: constant(safe-area-inset-top)) {
+            body {
+                padding-top: constant(safe-area-inset-top);
+                padding-bottom: constant(safe-area-inset-bottom);
+            }
+            .container-app {
+                margin-top: calc(20px + constant(safe-area-inset-top));
+                margin-bottom: calc(20px + constant(safe-area-inset-bottom));
+            }
+        }
+        @supports (padding-top: env(safe-area-inset-top)) {
+            body {
+                padding-top: env(safe-area-inset-top);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .container-app {
+                margin-top: calc(20px + env(safe-area-inset-top));
+                margin-bottom: calc(20px + env(safe-area-inset-bottom));
+            }
+        }
+
+        /* Scrollbar styling para un look más integrado */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1C1C1E; /* Coincide con el fondo principal */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #48484A; /* Gris de Apple para scroll */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5E5E60;
+        }
+    </style>
+</head>
+<body class="bg-black">
+
+    <div class="container mx-auto container-app">
+        <header class="header-app text-center">
+            <h1 class="text-3xl font-bold text-white mb-1">Mi Plan de Entrenamiento</h1>
+            <p class="text-md text-blue-400">Jeff Nippard Style</p>
+        </header>
+
+        <!-- Principios Fundamentales --><section id="principios">
+            <h2 class="text-white">1. Principios Fundamentales</h2>
+            <div class="space-y-3">
+                <div class="card-app">
+                    <h3 class="text-blue-400">Déficit Calórico</h3>
+                    <p>Esencial para la pérdida de grasa. Consume de 300 a 500 calorías menos de tu mantenimiento diario para una pérdida sostenible.</p>
+                </div>
+                <div class="card-app">
+                    <h3 class="text-blue-400">Proteína Elevada</h3>
+                    <p>Crucial para proteger el músculo. Apunta a 1.8-2.2g de proteína por kg de tu peso corporal objetivo.</p>
+                </div>
+                <div class="card-app">
+                    <h3 class="text-blue-400">Sobrecarga Progresiva</h3>
+                    <p>Para mantener y crecer músculo, busca mejorar constantemente: más peso, más repeticiones o más series.</p>
+                </div>
+                <div class="card-app">
+                    <h3 class="text-blue-400">Grasa Abdominal</h3>
+                    <p>La grasa no se pierde de forma localizada. Un déficit consistente reducirá la grasa corporal general, incluyendo la abdominal.</p>
+                </div>
+                <div class="card-app">
+                    <h3 class="text-blue-400">Descanso y Recuperación</h3>
+                    <p>Dormir de 7 a 9 horas es vital para la regulación hormonal, la síntesis de proteínas y el rendimiento general.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Suplementación --><section id="suplementacion">
+            <h2 class="text-white">2. Suplementación Inteligente</h2>
+            <div class="space-y-3">
+                <div class="card-app">
+                    <p><strong class="text-blue-400">Creatina Monohidratada:</strong> La recomendación estándar y eficaz es de 5 gramos diarios para mantener fuerza y rendimiento.</p>
+                </div>
+                <div class="card-app">
+                    <p><strong class="text-blue-400">Proteína en Polvo:</strong> Una herramienta conveniente para alcanzar tu meta diaria de proteína. Ideal post-entreno o en cualquier momento.</p>
+                </div>
+                 <div class="card-app">
+                    <p><strong class="text-blue-400">Otros Suplementos:</strong> Vitamina D3 es excelente. Otros como Ashwagandha son secundarios; prioriza dieta y entrenamiento.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rutina de Entrenamiento --><section id="rutina">
+            <h2 class="text-white">3. Rutina de Entrenamiento Semanal</h2>
+            
+            <!-- Tabs de Navegación --><div class="tab-buttons-container">
+                <button onclick="changeTab('lunes')" id="btn-lunes" class="tab-button tab-active">Lunes</button>
+                <button onclick="changeTab('martes')" id="btn-martes" class="tab-button tab-inactive">Martes</button>
+                <button onclick="changeTab('miercoles')" id="btn-miercoles" class="tab-button tab-inactive">Miércoles</button>
+                <button onclick="changeTab('jueves')" id="btn-jueves" class="tab-button tab-inactive">Jueves</button>
+                <button onclick="changeTab('viernes')" id="btn-viernes" class="tab-button tab-inactive">Viernes</button>
+            </div>
+
+            <!-- Contenido de los Tabs --><div id="tab-content" class="rounded-lg shadow-xl">
+                <!-- Lunes --><div id="lunes" class="workout-day">
+                    <h3 class="text-xl font-bold text-blue-400 mb-4">Lunes: Empuje (Push) - Pecho Bajo, Hombros y Tríceps</h3>
+                    <div class="overflow-x-auto rounded-lg">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr>
+                                    <th class="p-3">Ejercicio</th>
+                                    <th class="p-3 text-center">Series</th>
+                                    <th class="p-3 text-center">Reps</th>
+                                    <th class="p-3">Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Press Declinado con Barra/Mancuernas</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">6-8</td>
+                                    <td class="p-3">Énfasis en pecho bajo. Controla la bajada.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Press Inclinado con Barra</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">6-8</td>
+                                    <td class="p-3">Para desarrollo superior del pectoral (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Seated Cable Fly</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">10-15</td>
+                                    <td class="p-3">Aislamiento pectoral con buen estiramiento (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Press Militar con Barra (de pie)</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">6-10</td>
+                                    <td class="p-3">Compuesto para fuerza y tamaño de hombros.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Elevaciones Laterales en Polea Alta</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">10-15</td>
+                                    <td class="p-3">Para deltoides laterales, tensión consistente (Jeff Nippard).</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 exercise-name">Extensiones de Tríceps Overhead con Cable</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">10-15</td>
+                                    <td class="p-3">El mejor ejercicio para todas las cabezas del tríceps (Jeff Nippard).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Martes --><div id="martes" class="workout-day hidden">
+                    <h3 class="text-xl font-bold text-blue-400 mb-4">Martes: Jalón (Pull) - Dorsales y Bíceps</h3>
+                    <div class="overflow-x-auto rounded-lg">
+                        <table class="w-full text-left">
+                           <thead>
+                                <tr>
+                                    <th class="p-3">Ejercicio</th>
+                                    <th class="p-3 text-center">Series</th>
+                                    <th class="p-3 text-center">Reps</th>
+                                    <th class="p-3">Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Dominadas Lastradas (Weighted Pull-ups)</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">6-10 / Al fallo</td>
+                                    <td class="p-3">Ejercicio S-Tier para espalda completa (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Remo Pendlay con Déficit</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">6-8</td>
+                                    <td class="p-3">Activa cada fibra de la espalda, mayor rango (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Remo Unilateral con Mancuerna</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">8-12</td>
+                                    <td class="p-3">Estira bien el dorsal abajo y tira hacia la cadera.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Pullover en Polea Alta con Cuerda</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">12-15</td>
+                                    <td class="p-3">Aislamiento de dorsales, codos casi extendidos.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Face Pulls</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">15-20</td>
+                                    <td class="p-3">Para salud del hombro y espalda alta.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Beijian Cable Curl</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">8-12</td>
+                                    <td class="p-3">Gran tensión en estiramiento para bíceps (Jeff Nippard).</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 exercise-name">Curl Predicador con Barra/Mancuernas</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">10-15</td>
+                                    <td class="p-3">Otras variantes de bíceps para desarrollo completo (Jeff Nippard).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Miércoles --><div id="miercoles" class="workout-day hidden">
+                    <h3 class="text-xl font-bold text-blue-400 mb-4">Miércoles: Pierna - Énfasis Cuádriceps (Jeff Nippard 1)</h3>
+                    <div class="overflow-x-auto rounded-lg">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr>
+                                    <th class="p-3">Ejercicio</th>
+                                    <th class="p-3 text-center">Series</th>
+                                    <th class="p-3 text-center">Reps</th>
+                                    <th class="p-3">Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Curl Femoral Tumbado (Lying Leg Curls)</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">10-15</td>
+                                    <td class="p-3">Prioriza femorales y calienta rodillas (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Pendulum Squat / Hack Squat / Sentadilla Smith</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">6-8</td>
+                                    <td class="p-3">Constructor #1 de cuádriceps, ve profundo (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Extensiones de Cuádriceps (Leg Extension)</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">12-15</td>
+                                    <td class="p-3">Aísla el vasto femoral, siéntate hacia atrás (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Máquina de Abducción de Cadera (Hip Abduction)</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">15-20</td>
+                                    <td class="p-3">Para glúteos medios, con cadera extendida (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Elevación de Talones de pie (Calf Raise)</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">10-15</td>
+                                    <td class="p-3">Enfócate en el estiramiento profundo (Jeff Nippard).</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 exercise-name">Abdominales en Polea</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">12-15</td>
+                                    <td class="p-3">Enfócate en contraer el abdomen.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Jueves --><div id="jueves" class="workout-day hidden">
+                    <h3 class="text-xl font-bold text-blue-400 mb-4">Jueves: Torso (Upper Body 2) - Variaciones y Densidad</h3>
+                    <div class="overflow-x-auto rounded-lg">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr>
+                                    <th class="p-3">Ejercicio</th>
+                                    <th class="p-3 text-center">Series</th>
+                                    <th class="p-3 text-center">Reps</th>
+                                    <th class="p-3">Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Press de Banca Plano con Mancuernas</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">8-12</td>
+                                    <td class="p-3">Para desarrollo general del pecho.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Remo con Barra (Bent-Over Row)</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">8-12</td>
+                                    <td class="p-3">Para grosor de la espalda y dorsales.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Press Inclinado en Máquina Smith</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">10-12</td>
+                                    <td class="p-3">Movimiento estable para enfocar el pectoral superior.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Jalón al Pecho (Agarre Neutro)</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">10-15</td>
+                                    <td class="p-3">Para dorsales desde otro ángulo.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Elevaciones Laterales con Mancuernas</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">12-15</td>
+                                    <td class="p-3">Para amplitud de hombros.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Curl Martillo con Mancuernas</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">10-15</td>
+                                    <td class="p-3">Para braquial y antebrazo.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 exercise-name">Extensiones de Tríceps Overhead con Mancuerna</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">10-15</td>
+                                    <td class="p-3">Estiramiento intenso para tríceps.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Viernes --><div id="viernes" class="workout-day hidden">
+                    <h3 class="text-xl font-bold text-blue-400 mb-4">Viernes: Pierna - Énfasis Femorales y Glúteos (Jeff Nippard 2)</h3>
+                    <div class="overflow-x-auto rounded-lg">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr>
+                                    <th class="p-3">Ejercicio</th>
+                                    <th class="p-3 text-center">Series</th>
+                                    <th class="p-3 text-center">Reps</th>
+                                    <th class="p-3">Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Peso Muerto Rumano con Barra/Mancuernas</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">8-12</td>
+                                    <td class="p-3">Empuja la cadera hacia atrás para enfocar femorales (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Hip Thrust con Barra</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">8-12</td>
+                                    <td class="p-3">El mejor constructor de glúteos. Contrae fuerte arriba.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Curl Femoral Sentado (Seated Leg Curl)</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">12-15</td>
+                                    <td class="p-3">Mayor crecimiento de femorales que tumbado (Jeff Nippard).</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Sentadilla Búlgara con Mancuernas</td>
+                                    <td class="p-3 text-center">3</td>
+                                    <td class="p-3 text-center">10-12 / pierna</td>
+                                    <td class="p-3">Inclina el torso para enfocar glúteo/femoral.</td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-3 exercise-name">Elevación de Talones Sentado (Seated Calf Raise)</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">15-20</td>
+                                    <td class="p-3">Enfócate en el estiramiento profundo para sóleo (Jeff Nippard).</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 exercise-name">Plancha (Plank)</td>
+                                    <td class="p-3 text-center">4</td>
+                                    <td class="p-3 text-center">Máx. tiempo</td>
+                                    <td class="p-3">Mantén el cuerpo recto y el abdomen contraído.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cardio --><section id="cardio">
+            <h2 class="text-white">4. Cardio y Actividad Diaria</h2>
+            <div class="space-y-3">
+                <div class="card-app">
+                    <h3 class="text-blue-400">Pasos Diarios</h3>
+                    <p>Intenta alcanzar entre <strong>8,000 y 10,000 pasos</strong> todos los días. Es una herramienta poderosa y subestimada para la pérdida de grasa.</p>
+                </div>
+                 <div class="card-app">
+                    <h3 class="text-blue-400">Cardio de Baja Intensidad (LISS)</h3>
+                    <p>Realiza de <strong>2 a 3 sesiones de 30-40 minutos</strong> por semana. La mejor opción es caminar en cinta con inclinación a un ritmo moderado.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Aviso Legal --><footer class="mt-8 text-center text-gray-500 text-sm">
+            <p><strong>Aviso Legal:</strong> Consulta con un médico antes de iniciar cualquier programa de entrenamiento o nutrición. Considera trabajar con un nutricionista deportivo para personalizar tu plan de alimentación. ¡Escucha a tu cuerpo y ajusta el plan según sea necesario!</p>
+        </footer>
+    </div>
+
+    <script>
+        function changeTab(day) {
+            // Ocultar todos los días de entrenamiento
+            const days = document.querySelectorAll('.workout-day');
+            days.forEach(d => d.classList.add('hidden'));
+
+            // Quitar clase activa de todos los botones
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(b => {
+                b.classList.remove('tab-active');
+                b.classList.add('tab-inactive');
+            });
+            
+            // Mostrar el día seleccionado
+            document.getElementById(day).classList.remove('hidden');
+
+            // Poner clase activa en el botón seleccionado
+            const activeButton = document.getElementById('btn-' + day);
+            activeButton.classList.add('tab-active');
+            activeButton.classList.remove('tab-inactive');
+        }
+
+        // Activar el tab de Lunes por defecto al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            changeTab('lunes');
+        });
+    </script>
+</body>
+</html>
+
