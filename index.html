@@ -10,11 +10,11 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0f172a; /* Slate 900 base */
+            background-color: #0f172a;
             background-image: radial-gradient(circle at top right, #312e81 0%, transparent 40%), radial-gradient(circle at bottom left, #115e59 0%, transparent 40%);
             color: #e2e8f0;
         }
-        h1, h2, .day-title {
+        h1, h2, h3, .day-title {
             font-family: 'Teko', sans-serif;
             text-transform: uppercase;
         }
@@ -25,15 +25,11 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-        .scrollbar-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
         .active-tab {
-            background-color: #8b5cf6; /* Violet 500 */
+            background-color: #8b5cf6;
             color: #fff;
             border-color: #8b5cf6;
             box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
@@ -43,261 +39,234 @@
             color: #94a3b8;
             border-color: #334155;
         }
-        .inactive-tab:hover {
-            border-color: #8b5cf6;
-            color: #a78bfa;
-        }
         .glass-panel {
             background: rgba(30, 41, 59, 0.6);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(139, 92, 246, 0.15); /* Subtle violet border */
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.15);
         }
-        /* Gradient Text */
+        .exercise-card.completed {
+            opacity: 0.5;
+            border-color: #2dd4bf !important;
+            background: rgba(13, 148, 136, 0.05) !important;
+        }
+        .exercise-card.completed h4 { text-decoration: line-through; color: #94a3b8; }
         .text-gradient-main {
             background: linear-gradient(to right, #a78bfa, #2dd4bf);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+        .progress-bar {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
 </head>
 <body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
 
     <!-- Header -->
-    <header class="w-full max-w-6xl mb-8 flex flex-col md:flex-row justify-between items-center animate-fade-in">
-        <div class="text-center md:text-left mb-4 md:mb-0">
-            <h1 class="text-4xl md:text-6xl font-bold text-white tracking-wide">
-                Plan Semanal <span class="text-gradient-main">HYROX</span>
+    <header class="w-full max-w-6xl mb-8 flex flex-col md:flex-row justify-between items-end animate-fade-in border-b border-white/10 pb-6">
+        <div class="text-left">
+            <h1 class="text-5xl md:text-7xl font-bold text-white tracking-tight leading-none">
+                SISTEMA <span class="text-gradient-main">HYROX</span>
             </h1>
-            <p class="text-slate-300 mt-2 text-sm md:text-base tracking-wide">Fuerza, Estética y Rendimiento</p>
+            <p class="text-slate-400 mt-2 text-sm tracking-[0.3em] uppercase font-light">Flujo de Trabajo Optimizado</p>
         </div>
-        <div class="flex items-center gap-2 px-4 py-2 bg-slate-800/80 rounded-full border border-violet-500/30">
-            <i data-lucide="sparkles" class="text-violet-400 w-5 h-5"></i>
-            <span class="text-sm font-semibold text-violet-100">6 Días Activos</span>
+        <div class="mt-6 md:mt-0 flex flex-col items-end gap-2">
+            <div class="flex items-center gap-2 px-4 py-2 bg-slate-800/80 rounded-xl border border-violet-500/30">
+                <i data-lucide="activity" class="text-teal-400 w-5 h-5"></i>
+                <span id="currentDayLabel" class="text-sm font-bold text-white uppercase tracking-widest">LUNES</span>
+            </div>
+            <div class="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-white/5">
+                <div id="mainProgressBar" class="progress-bar h-full bg-gradient-to-right from-violet-500 to-teal-400 w-0"></div>
+            </div>
         </div>
     </header>
 
     <!-- Navigation Tabs -->
     <nav class="w-full max-w-6xl mb-8 overflow-x-auto scrollbar-hide">
-        <div class="flex md:justify-center gap-3 min-w-max px-2" id="dayTabs">
-            <!-- Tabs injected by JS -->
-        </div>
+        <div class="flex md:justify-start gap-2 min-w-max" id="dayTabs"></div>
     </nav>
 
-    <!-- Main Content Area -->
-    <main id="contentArea" class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
-        <!-- Left Column: Warmup y Cardio Info -->
-        <div class="lg:col-span-4 space-y-6">
-            
-            <!-- Warmup Card -->
-            <div class="glass-panel rounded-2xl p-6 relative overflow-hidden">
-                <div class="flex items-center gap-3 mb-4 border-b border-white/10 pb-2 relative z-10">
-                    <div class="p-2 bg-teal-500/20 rounded-lg text-teal-300">
-                        <i data-lucide="stretch-horizontal" class="w-6 h-6"></i>
-                    </div>
-                    <h2 class="text-2xl font-semibold text-white">Estiramientos</h2>
-                </div>
-                <ul id="stretchList" class="space-y-3 relative z-10">
-                    <!-- Dynamic content -->
-                </ul>
-                <!-- Decor Blob -->
-                <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl"></div>
-            </div>
-
-            <!-- Cardio / Cooldown Card -->
-            <div class="glass-panel rounded-2xl p-6 relative overflow-hidden">
-                <div class="absolute -right-10 -top-10 w-32 h-32 bg-violet-500/10 rounded-full blur-3xl"></div>
-                
-                <div class="flex items-center gap-3 mb-4 border-b border-white/10 pb-2 relative z-10">
-                    <div class="p-2 bg-violet-500/20 rounded-lg text-violet-300">
-                        <i data-lucide="flame" class="w-6 h-6"></i>
-                    </div>
-                    <h2 class="text-2xl font-semibold text-white">Cardio Final</h2>
-                </div>
-                <div id="cardioContent" class="relative z-10">
-                    <!-- Dynamic content -->
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Right Column: Main Workout y Core -->
-        <div class="lg:col-span-8 space-y-6">
-            
-            <!-- Main Exercises -->
-            <div class="glass-panel rounded-2xl p-6">
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 border-b border-white/10 pb-2 gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="p-2 bg-indigo-500/20 rounded-lg text-indigo-300">
-                            <i data-lucide="dumbbell" class="w-6 h-6"></i>
+    <!-- Main Workflow -->
+    <div class="w-full max-w-6xl space-y-8">
+        
+        <!-- STEP 1 & 2: PREP AND MAIN -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- 1. CALENTAMIENTO -->
+            <aside class="lg:col-span-3 space-y-6">
+                <section class="glass-panel rounded-3xl p-6 border-l-4 border-l-amber-500 h-full">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="p-2.5 bg-amber-500/20 rounded-xl text-amber-400">
+                            <i data-lucide="flame" class="w-6 h-6"></i>
                         </div>
-                        <h2 class="text-2xl font-semibold text-white">Bloque Principal</h2>
+                        <div>
+                            <span class="text-[10px] text-amber-500 font-bold tracking-widest block uppercase">Paso 01</span>
+                            <h2 class="text-2xl font-bold text-white leading-none">CALENTAMIENTO</h2>
+                        </div>
                     </div>
-                    <span id="focusBadge" class="px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-200 bg-indigo-900/40 rounded-full border border-indigo-500/30">
-                        Fuerza
-                    </span>
-                </div>
-                <div id="exerciseGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Dynamic Grid -->
-                </div>
-            </div>
+                    <ul id="warmupList" class="space-y-4"></ul>
+                </section>
+            </aside>
 
-            <!-- Core Section (if applicable) -->
-            <div id="coreSection" class="glass-panel rounded-2xl p-6 hidden">
-                <div class="flex items-center gap-3 mb-4 border-b border-white/10 pb-2">
-                    <div class="p-2 bg-fuchsia-500/20 rounded-lg text-fuchsia-300">
-                        <i data-lucide="target" class="w-6 h-6"></i>
+            <!-- 2. ENTRENO PRINCIPAL -->
+            <main class="lg:col-span-9">
+                <section class="glass-panel rounded-3xl p-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
+                        <i data-lucide="dumbbell" class="w-32 h-32 text-white"></i>
                     </div>
-                    <h2 class="text-2xl font-semibold text-white">Core y Abdomen</h2>
-                </div>
-                <div id="coreGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Dynamic Core Grid -->
-                </div>
-            </div>
-
+                    
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 relative z-10">
+                        <div class="flex items-center gap-4">
+                            <div class="p-4 bg-violet-500/20 rounded-2xl text-violet-400">
+                                <i data-lucide="zap" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-violet-400 font-bold tracking-widest block uppercase">Paso 02</span>
+                                <h2 class="text-4xl font-bold text-white leading-none">ENTRENAMIENTO PRINCIPAL</h2>
+                                <p id="focusBadge" class="text-slate-400 text-sm mt-1 font-medium"></p>
+                            </div>
+                        </div>
+                        <button onclick="resetChecks()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 border border-white/5 uppercase tracking-tighter">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Reiniciar Progreso
+                        </button>
+                    </div>
+                    
+                    <div id="exerciseGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10"></div>
+                </section>
+            </main>
         </div>
-    </main>
+
+        <!-- STEP 3 & 4: CARDIO AND RECOVERY -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- 3. CARDIO -->
+            <section class="lg:col-span-8 glass-panel rounded-3xl p-8 border-l-4 border-l-violet-500">
+                <div class="flex flex-col md:flex-row justify-between gap-6">
+                    <div class="flex items-center gap-4">
+                        <div class="p-3 bg-violet-500/20 rounded-xl text-violet-400">
+                            <i data-lucide="timer" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-violet-400 font-bold tracking-widest block uppercase">Paso 03</span>
+                            <h2 class="text-2xl font-bold text-white">CARDIO ESPECÍFICO</h2>
+                        </div>
+                    </div>
+                    <div id="cardioContent" class="flex-1 md:max-w-md"></div>
+                </div>
+            </section>
+
+            <!-- 4. ESTIRAMIENTO -->
+            <section class="lg:col-span-4 glass-panel rounded-3xl p-8 border-l-4 border-l-teal-500">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="p-2.5 bg-teal-500/20 rounded-xl text-teal-400">
+                        <i data-lucide="heart" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-teal-400 font-bold tracking-widest block uppercase">Paso 04</span>
+                        <h2 class="text-2xl font-bold text-white">ESTIRAMIENTO</h2>
+                    </div>
+                </div>
+                <ul id="stretchList" class="grid grid-cols-1 gap-3"></ul>
+            </section>
+        </div>
+    </div>
 
     <script>
-        // --- DATA STRUCTURE ---
         const workoutData = [
             {
                 day: "Lunes",
                 short: "Lun",
-                focus: "Pierna + Glúteo + Hyrox",
-                stretches: [
-                    "Estiramiento de cuádriceps",
-                    "Estiramiento isquios sentado",
-                    "Gemelo pared",
-                    "Glúteo piriforme"
-                ],
+                focus: "Pecho + Abdomen (Pesado)",
+                warmup: ["5 min Caminata suave", "Movilidad de hombros", "Rotación de manguito rotador", "2 series flexiones"],
                 exercises: [
-                    { name: "Prensa 45°", sets: "4 × 12 reps", goal: "Hipertrofia pierna", type: "strength" },
-                    { name: "Sentadilla Smith", sets: "4 × 10 reps", goal: "Glúteo + pierna", type: "strength" },
-                    { name: "Extensión de pierna", sets: "3 × 12 reps", goal: "Aislamiento cuádriceps", type: "strength" },
-                    { name: "Abductora", sets: "3 × 15 reps", goal: "Glúteo medio + abducción", type: "strength" },
-                    { name: "Hip thrust barra/máq", sets: "4 × 10 reps", goal: "Glúteo mayor", type: "strength" },
-                    { name: "Caminadora inclinada", sets: "3 min rápido", goal: "Resistencia + glúteo", type: "hyrox" },
-                    { name: "Air Bike (Sprint)", sets: "2 min", goal: "Potencia Cardiovascular", type: "hyrox" },
-                    { name: "Zancada mancuerna", sets: "12 por pierna", goal: "Intensidad global", type: "hyrox" }
+                    { name: "Press Plano", sets: "2 series", goal: "Al fallo técnico", type: "strength" },
+                    { name: "Press Inclinado", sets: "2 series", goal: "Control excéntrico", type: "strength" },
+                    { name: "Aperturas", sets: "1 serie", goal: "Ejecución muy lenta", type: "strength" },
+                    { name: "Fondos", sets: "1 serie", goal: "Máximas reps controladas", type: "strength" },
+                    { name: "Elevaciones de Piernas", sets: "3 x 15", goal: "Abdomen inferior", type: "core" },
+                    { name: "Plank (Plancha)", sets: "3 x 1 min", goal: "Estabilidad core", type: "core" }
                 ],
-                core: [],
-                cardio: { name: "Remo (Rowing)", time: "15 min", zone: "Zona 2", goal: "Técnica y Oxidación" }
+                cardio: { name: "Caminadora Inclinada", time: "15 min", detail: "6.2 km/h | 10% Inclinación", goal: "Quema constante" },
+                stretches: ["Pectoral en pared", "Tríceps overhead", "Cobra (Abdomen)"]
             },
             {
                 day: "Martes",
                 short: "Mar",
-                focus: "Espalda + Bíceps + Hyrox",
-                stretches: [
-                    "Estiramiento dorsal barra",
-                    "Apertura escapular pared",
-                    "Bíceps pared"
-                ],
+                focus: "Pierna (Alto Gasto)",
+                warmup: ["5 min Air Bike", "Movilidad de cadera", "Cossack squats", "Activación glúteo"],
                 exercises: [
-                    { name: "Jalón polea alta", sets: "4 × 10 reps", goal: "Espalda ancha", type: "strength" },
-                    { name: "Remo máquina", sets: "4 × 10 reps", goal: "Espalda media", type: "strength" },
-                    { name: "Curl barra", sets: "3 × 10 reps", goal: "Bíceps masa", type: "strength" },
-                    { name: "Remo mancuerna", sets: "3 × 12 reps", goal: "Estabilidad unilateral", type: "strength" },
-                    { name: "Curl polea", sets: "3 × 12 reps", goal: "Aislamiento", type: "strength" },
-                    { name: "Air Bike (Resistencia)", sets: "3 min", goal: "Aguante Metabólico", type: "hyrox" },
-                    { name: "Farmer walk mancuerna", sets: "40 m", goal: "Core + agarre", type: "hyrox" },
-                    { name: "Remo máquina o erg", sets: "500 m", goal: "Cardio + tirón", type: "hyrox" }
+                    { name: "Sentadilla", sets: "3 x 8-10", goal: "Fuerza base", type: "strength" },
+                    { name: "Prensa", sets: "3 x 10", goal: "Hipertrofia", type: "strength" },
+                    { name: "Peso Muerto Rumano", sets: "2 x 10", goal: "Cadena posterior", type: "strength" },
+                    { name: "Curl Femoral", sets: "2 series", goal: "Aislamiento isquios", type: "strength" },
+                    { name: "Air Squats (Finisher)", sets: "5 rondas", goal: "25 reps por ronda", type: "hiit" },
+                    { name: "Walking Lunges (Finisher)", sets: "5 rondas", goal: "20 pasos por ronda", type: "hiit" }
                 ],
-                core: [],
-                cardio: { name: "Caminadora final", time: "15 min", zone: "Zona 2", goal: "Oxidación grasa" }
+                cardio: { name: "Caminadora Inclinada", time: "15 min", detail: "6.0 km/h | 12% Inclinación", goal: "Gasto metabólico máximo" },
+                stretches: ["Cuádriceps", "Isquiosuriales", "Paloma (Glúteo)", "Gemelos"]
             },
             {
                 day: "Miércoles",
                 short: "Mié",
-                focus: "Pecho + Tríceps + Core",
-                stretches: [
-                    "Pectoral marco puerta",
-                    "Tríceps overhead",
-                    "Dorsal suave"
-                ],
+                focus: "Espalda + Abdomen",
+                warmup: ["5 min Remo", "Cat-Cow (Columna)", "Escapular pull-ups", "Facepulls con banda"],
                 exercises: [
-                    { name: "Press banco plano", sets: "4 × 10 reps", goal: "Pecho fuerza", type: "strength" },
-                    { name: "Press inclinado máq", sets: "4 × 12 reps", goal: "Pecho alto", type: "strength" },
-                    { name: "Fondos asistidos", sets: "3 × 8–10 reps", goal: "Tríceps + pecho", type: "strength" },
-                    { name: "Extensión tríceps polea", sets: "3 × 12 reps", goal: "Aislamiento", type: "strength" }
+                    { name: "Peso Muerto", sets: "2 series", goal: "Potencia", type: "strength" },
+                    { name: "Jalón al Pecho", sets: "2 series", goal: "Amplitud dorsal", type: "strength" },
+                    { name: "Remo", sets: "2 series", goal: "Densidad espalda", type: "strength" },
+                    { name: "Curl Bíceps", sets: "2 series", goal: "Pico del bíceps", type: "strength" },
+                    { name: "Crunch", sets: "3 x 20", goal: "Abdomen superior", type: "core" },
+                    { name: "Plank (Plancha)", sets: "3 x 40 seg", goal: "Resistencia core", type: "core" }
                 ],
-                core: [
-                    { name: "Crunch máquina", sets: "3 × 15 reps", goal: "Abdomen" },
-                    { name: "Plancha", sets: "3 × 45 seg", goal: "Estabilidad" },
-                    { name: "Elevación piernas", sets: "3 × 12 reps", goal: "Abdomen inferior" }
-                ],
-                cardio: { name: "Caminadora final", time: "20 min", zone: "Zona 2", goal: "Recuperación activa" }
+                cardio: { name: "Caminadora Inclinada", time: "20 min", detail: "6.0 km/h | 12% Inclinación", goal: "Oxidación de grasa" },
+                stretches: ["Dorsal en barra", "Posición del niño", "Rotación torácica"]
             },
             {
                 day: "Jueves",
                 short: "Jue",
-                focus: "Pierna + Glúteo 2.0 + Hyrox",
-                stretches: [
-                    "Estiramiento cuádriceps",
-                    "Estiramiento glúteo",
-                    "Estiramiento sóleo",
-                    "Glúteo en banco"
-                ],
+                focus: "Pierna + Core (Ligero)",
+                warmup: ["5 min Elíptica", "Leg swings", "Sentadilla isométrica", "Tobillos"],
                 exercises: [
-                    { name: "Peso muerto rumano", sets: "4 × 10 reps", goal: "Posterior pierna", type: "strength" },
-                    { name: "Prensa 45° cerrado", sets: "3 × 12 reps", goal: "Cuádriceps + glúteo", type: "strength" },
-                    { name: "Curl femoral máquina", sets: "3 × 12 reps", goal: "Isquios", type: "strength" },
-                    { name: "Sentadilla sumo Smith", sets: "4 × 12 reps", goal: "Glúteo mayor", type: "strength" },
-                    { name: "Hip thrust barra", sets: "4 × 8 reps", goal: "Glúteo potencia", type: "strength" },
-                    { name: "Caminadora inclinada", sets: "3 min", goal: "Resistencia", type: "hyrox" },
-                    { name: "Air Bike (Sprint)", sets: "2 min", goal: "Capacidad Anaeróbica", type: "hyrox" },
-                    { name: "Zancada Smith", sets: "10 por pierna", goal: "Estímulo global", type: "hyrox" }
+                    { name: "Sentadilla Ligera", sets: "3 x 12", goal: "Técnica limpia", type: "strength" },
+                    { name: "Extensión Cuádriceps", sets: "3 x 12", goal: "Bombeo", type: "strength" },
+                    { name: "Curl Femoral", sets: "3 x 12", goal: "Bombeo", type: "strength" },
+                    { name: "Elevación Piernas", sets: "3 x 15", goal: "Core", type: "core" },
+                    { name: "Plank (Plancha)", sets: "3 x 40 seg", goal: "Estabilidad", type: "core" }
                 ],
-                core: [],
-                cardio: { name: "Remo (Rowing)", time: "15 min", zone: "Zona 2", goal: "Ritmo constante" }
+                cardio: { name: "Caminadora Inclinada", time: "20 min", detail: "5.8–6.2 km/h | 12–15% Inc.", goal: "Resistencia aeróbica" },
+                stretches: ["Iliopsoas", "Piriforme", "Cuádriceps tumbado"]
             },
             {
                 day: "Viernes",
                 short: "Vie",
-                focus: "Hombro + Espalda 2.0 + Hyrox",
-                stretches: [
-                    "Estiramiento deltoides",
-                    "Estiramiento escapular",
-                    "Estiramiento dorsal"
-                ],
+                focus: "Brazos + Pecho Ligero",
+                warmup: ["5 min Air Bike", "Movilidad muñecas", "Círculos brazos", "Flexiones diamante"],
                 exercises: [
-                    { name: "Press hombro máquina", sets: "4 × 10 reps", goal: "Hombro", type: "strength" },
-                    { name: "Elevación lateral", sets: "3 × 12 reps", goal: "Deltoide medio", type: "strength" },
-                    { name: "Face pull polea", sets: "3 × 12 reps", goal: "Espalda alta", type: "strength" },
-                    { name: "Remo máquina cerrado", sets: "4 × 10 reps", goal: "Espalda media", type: "strength" },
-                    { name: "Air Bike (Moderado)", sets: "3 min", goal: "Cardio", type: "hyrox" },
-                    { name: "Farmer walk mancuerna", sets: "40 m", goal: "Core + agarre", type: "hyrox" },
-                    { name: "Caminadora inclinada", sets: "2 min intenso", goal: "Resistencia", type: "hyrox" }
+                    { name: "Curl Bíceps", sets: "3 x 10", goal: "Bíceps", type: "strength" },
+                    { name: "Curl Martillo", sets: "2 x 10", goal: "Braquial", type: "strength" },
+                    { name: "Tríceps Polea", sets: "3 x 10", goal: "Tríceps", type: "strength" },
+                    { name: "Fondos", sets: "2 series", goal: "Tríceps/Pecho", type: "strength" },
+                    { name: "Press Mancuerna", sets: "2 series", goal: "Pecho ligero", type: "strength" }
                 ],
-                core: [],
-                cardio: { name: "Caminadora final", time: "10–12 min", zone: "Zona 2", goal: "Oxidación grasa" }
+                cardio: { name: "Caminadora Inclinada", time: "15 min", detail: "6.2 km/h | 10% Inclinación", goal: "Recuperación activa" },
+                stretches: ["Bíceps en pared", "Tríceps overhead", "Hombro anterior"]
             },
             {
                 day: "Sábado",
                 short: "Sáb",
-                focus: "Full Body + Hyrox + Core",
-                stretches: [
-                    "Estiramiento total",
-                    "10–14 min total"
-                ],
+                focus: "Pecho + Full Body",
+                warmup: ["5 min Caminata rápida", "World's Greatest Stretch", "Sentadilla libre", "Escápulas"],
                 exercises: [
-                    { name: "Sentadilla goblet", sets: "3 × 12 reps", goal: "Técnica", type: "strength" },
-                    { name: "Remo máquina", sets: "3 × 12 reps", goal: "Espalda", type: "strength" },
-                    { name: "Press inclinado mancuerna", sets: "3 × 10 reps", goal: "Pecho alto", type: "strength" },
-                    { name: "Peso muerto mancuerna", sets: "3 × 10 reps", goal: "Posterior", type: "strength" },
-                    { name: "Caminadora rápida", sets: "3 min", goal: "Ritmo HYROX", type: "hyrox" },
-                    { name: "Air Bike", sets: "3 min", goal: "Resistencia HYROX", type: "hyrox" },
-                    { name: "Farmer walk", sets: "30–40 m", goal: "Core + agarre", type: "hyrox" }
+                    { name: "Press Inclinado", sets: "3 x 10", goal: "Pecho superior", type: "strength" },
+                    { name: "Aperturas", sets: "2 series", goal: "Estiramiento", type: "strength" },
+                    { name: "Remo", sets: "2 series", goal: "Espalda técnica", type: "strength" },
+                    { name: "Sentadilla", sets: "2 series", goal: "Mantenimiento", type: "strength" }
                 ],
-                core: [
-                    { name: "Crunch máquina", sets: "3 × 15 reps", goal: "Abdomen" },
-                    { name: "Plancha lateral", sets: "3 × 40 seg", goal: "Estabilidad" }
-                ],
-                cardio: { name: "Remo o Caminata", time: "10 min", zone: "Suave", goal: "Vuelta a la calma" }
+                cardio: { name: "Caminadora Inclinada", time: "25 min", detail: "5.8 km/h | 8% Inclinación", goal: "Fondo aeróbico" },
+                stretches: ["Cuerpo completo", "Relajación lumbar", "Diafragma"]
             }
         ];
 
         let currentDayIndex = 0;
+        let completedExercises = JSON.parse(localStorage.getItem('hyrox_completed')) || {};
 
         function init() {
             renderTabs();
@@ -307,11 +276,10 @@
         function renderTabs() {
             const tabsContainer = document.getElementById('dayTabs');
             tabsContainer.innerHTML = '';
-            
             workoutData.forEach((day, index) => {
                 const btn = document.createElement('button');
                 const isActive = index === currentDayIndex;
-                btn.className = `px-6 py-2 rounded-full border text-sm md:text-base font-medium transition-all duration-300 ${isActive ? 'active-tab' : 'inactive-tab'}`;
+                btn.className = `px-6 py-2 rounded-xl border-2 text-sm font-black uppercase transition-all tracking-wider ${isActive ? 'active-tab' : 'inactive-tab'}`;
                 btn.textContent = window.innerWidth < 640 ? day.short : day.day;
                 btn.onclick = () => {
                     currentDayIndex = index;
@@ -322,123 +290,99 @@
             });
         }
 
+        function updateProgress(dayIndex) {
+            const total = workoutData[dayIndex].exercises.length;
+            let current = 0;
+            workoutData[dayIndex].exercises.forEach((_, exIdx) => {
+                if (completedExercises[`${dayIndex}-${exIdx}`]) current++;
+            });
+            const percent = (current / total) * 100;
+            document.getElementById('mainProgressBar').style.width = `${percent}%`;
+        }
+
+        function toggleExercise(dayIndex, exIndex) {
+            const key = `${dayIndex}-${exIndex}`;
+            completedExercises[key] = !completedExercises[key];
+            localStorage.setItem('hyrox_completed', JSON.stringify(completedExercises));
+            renderDay(dayIndex);
+        }
+
+        function resetChecks() {
+            const dayKeyPrefix = `${currentDayIndex}-`;
+            Object.keys(completedExercises).forEach(key => {
+                if (key.startsWith(dayKeyPrefix)) delete completedExercises[key];
+            });
+            localStorage.setItem('hyrox_completed', JSON.stringify(completedExercises));
+            renderDay(currentDayIndex);
+        }
+
         function renderDay(index) {
             const data = workoutData[index];
-            const contentArea = document.getElementById('contentArea');
+            document.getElementById('currentDayLabel').textContent = data.day;
             
-            // Re-trigger animation
-            contentArea.classList.remove('animate-fade-in');
-            void contentArea.offsetWidth; // Trigger reflow
-            contentArea.classList.add('animate-fade-in');
+            // 1. Warmup
+            document.getElementById('warmupList').innerHTML = data.warmup.map(w => `
+                <li class="flex items-start gap-3 group">
+                    <div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 group-hover:scale-150 transition-transform"></div>
+                    <span class="text-slate-300 text-sm font-medium">${w}</span>
+                </li>
+            `).join('');
 
-            // 1. Stretches
-            const stretchList = document.getElementById('stretchList');
-            stretchList.innerHTML = data.stretches.map(s => 
-                `<li class="flex items-start gap-2 text-slate-300 text-sm">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 mt-0.5 shrink-0"></i>
-                    <span>${s}</span>
-                </li>`
-            ).join('');
-
-            // 2. Cardio
-            const cardioContainer = document.getElementById('cardioContent');
-            
-            // Dynamic Icon logic
-            let cardioIcon = 'flame';
-            const lowName = data.cardio.name.toLowerCase();
-            if (lowName.includes('bike') || lowName.includes('bicicleta')) cardioIcon = 'bike';
-            if (lowName.includes('remo')) cardioIcon = 'waves';
-            if (lowName.includes('caminadora') || lowName.includes('caminata')) cardioIcon = 'footprints';
-
-            cardioContainer.innerHTML = `
-                <div class="mb-2 flex items-center gap-2">
-                    <h3 class="text-xl font-bold text-violet-300 tracking-wide font-['Teko'] uppercase">${data.cardio.name}</h3>
-                    <i data-lucide="${cardioIcon}" class="w-5 h-5 text-violet-400"></i>
-                </div>
-                <div class="flex flex-col gap-2">
-                    <div class="flex items-center gap-2 text-white">
-                        <i data-lucide="timer" class="w-4 h-4 text-teal-400"></i>
-                        <span class="font-mono">${data.cardio.time}</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-slate-300 text-sm">
-                        <i data-lucide="activity" class="w-4 h-4 text-teal-400"></i>
-                        <span>${data.cardio.zone}</span>
-                    </div>
-                    <div class="mt-3 p-3 bg-violet-900/20 rounded border border-violet-500/20 text-xs text-violet-200 italic">
-                        "${data.cardio.goal}"
-                    </div>
-                </div>
-            `;
-
-            // 3. Main Exercises
-            const exGrid = document.getElementById('exerciseGrid');
+            // 2. Main Training
             document.getElementById('focusBadge').textContent = data.focus;
-            
-            exGrid.innerHTML = data.exercises.map(ex => {
-                const isHiit = ex.type === 'hyrox';
-                // Styles for Strength
-                let borderColor = 'border-slate-700/50';
-                let bgHover = 'hover:bg-indigo-900/30';
-                let iconColor = 'text-indigo-400';
-                let icon = 'dumbbell';
-                let titleColor = 'text-white';
-                let badge = '';
-
-                // Styles for HYROX/HIIT (Gold/Amber Theme)
-                if (isHiit) {
-                    borderColor = 'border-amber-500/30';
-                    bgHover = 'hover:bg-amber-900/20';
-                    iconColor = 'text-amber-400';
-                    icon = ex.name.toLowerCase().includes('bike') ? 'bike' : 'zap';
-                    titleColor = 'text-amber-50';
-                    badge = '<span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded ml-2 border border-amber-500/20 tracking-wider">HYROX</span>';
-                }
-
+            document.getElementById('exerciseGrid').innerHTML = data.exercises.map((ex, exIdx) => {
+                const isCompleted = completedExercises[`${index}-${exIdx}`];
                 return `
-                <div class="bg-slate-800/30 border ${borderColor} p-4 rounded-xl ${bgHover} transition-colors">
-                    <div class="flex justify-between items-start mb-2">
-                        <h4 class="font-bold ${titleColor} text-lg leading-tight w-3/4">${ex.name} ${badge}</h4>
-                        <i data-lucide="${icon}" class="w-5 h-5 ${iconColor}"></i>
+                <div onclick="toggleExercise(${index}, ${exIdx})" class="exercise-card cursor-pointer bg-slate-800/20 border border-slate-700/50 p-5 rounded-2xl hover:bg-slate-800/40 transition-all ${isCompleted ? 'completed' : ''}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-4">
+                            <div class="w-7 h-7 rounded-xl border-2 border-teal-500/50 flex items-center justify-center ${isCompleted ? 'bg-teal-500 border-teal-500' : 'bg-transparent shadow-inner'}">
+                                ${isCompleted ? '<i data-lucide="check" class="w-4 h-4 text-slate-900 stroke-[4px]"></i>' : ''}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-lg tracking-tight">${ex.name}</h4>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-[10px] bg-white/5 text-slate-400 px-2 py-0.5 rounded font-mono font-bold">${ex.sets}</span>
+                                    <span class="text-[10px] text-teal-400 font-bold uppercase tracking-tighter">${ex.goal}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="px-2 py-0.5 bg-slate-700/50 rounded text-teal-300 font-mono text-sm font-bold">${ex.sets}</span>
-                    </div>
-                    <p class="text-xs text-slate-400 border-t border-white/5 pt-2 mt-2 flex items-center gap-1">
-                        <i data-lucide="crosshair" class="w-3 h-3"></i> ${ex.goal}
-                    </p>
                 </div>
                 `;
             }).join('');
 
-            // 4. Core Section
-            const coreSection = document.getElementById('coreSection');
-            const coreGrid = document.getElementById('coreGrid');
-            
-            if (data.core && data.core.length > 0) {
-                coreSection.classList.remove('hidden');
-                coreGrid.innerHTML = data.core.map(c => `
-                    <div class="bg-fuchsia-900/10 border border-fuchsia-500/20 p-3 rounded-xl flex flex-col justify-between">
-                        <div class="flex justify-between items-start">
-                            <h4 class="font-semibold text-fuchsia-200">${c.name}</h4>
-                            <span class="text-xs font-mono bg-fuchsia-900/30 px-2 py-0.5 rounded text-fuchsia-300">${c.sets}</span>
-                        </div>
-                        <p class="text-xs text-fuchsia-400/80 mt-1">${c.goal}</p>
+            // 3. Cardio
+            document.getElementById('cardioContent').innerHTML = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white/5 p-4 rounded-2xl border border-white/5">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Tiempo</span>
+                        <span class="text-2xl font-black text-white font-mono leading-none">${data.cardio.time}</span>
                     </div>
-                `).join('');
-            } else {
-                coreSection.classList.add('hidden');
-            }
+                    <div class="bg-white/5 p-4 rounded-2xl border border-white/5">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Ajustes</span>
+                        <span class="text-sm font-bold text-violet-300 leading-tight block">${data.cardio.detail}</span>
+                    </div>
+                    <div class="col-span-2 bg-violet-500/5 p-3 rounded-xl border border-violet-500/10">
+                        <p class="text-[10px] text-violet-400 font-medium italic">"Objetivo: ${data.cardio.goal}"</p>
+                    </div>
+                </div>
+            `;
 
-            // Re-initialize icons
+            // 4. Stretches
+            document.getElementById('stretchList').innerHTML = data.stretches.map(s => `
+                <li class="flex items-center gap-3 bg-slate-800/20 p-3 rounded-xl border border-white/5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-500 opacity-40"></i>
+                    <span class="text-sm text-slate-300 font-medium">${s}</span>
+                </li>
+            `).join('');
+
+            updateProgress(index);
             lucide.createIcons();
         }
 
-        // Start
         init();
-
-        // Re-render on resize just in case of tab labels
         window.addEventListener('resize', renderTabs);
-
     </script>
 </body>
 </html>
